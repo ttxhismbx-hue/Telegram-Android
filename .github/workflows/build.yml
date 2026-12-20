@@ -20,6 +20,7 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+          cache: 'gradle'
 
       - name: Install Android NDK 21
         run: |
@@ -31,10 +32,10 @@ jobs:
           echo '{"project_info":{"project_number":"1234567890","project_id":"xisgramm"},"client":[{"client_info":{"mobilesdk_app_id":"1:1234567890:android:1234567890abcdef","android_client_info":{"package_name":"org.telegram.messenger.beta"}},"api_key":[{"current_key":"AIzaSyDummyKeyForBuild1234567890"}]},{"client_info":{"mobilesdk_app_id":"1:1234567890:android:1234567890abcdef","android_client_info":{"package_name":"org.telegram.messenger"}},"api_key":[{"current_key":"AIzaSyDummyKeyForBuild1234567890"}]}]}' > TMessagesProj/google-services.json
 
       - name: Build Debug APK
-        run: ./gradlew assembleAfatDebug
+        run: ./gradlew assembleArm64_v8aDebug --parallel --build-cache
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: XisGramm-APK
-          path: TMessagesProj_App/build/outputs/apk/afat/debug/*.apk
+          path: TMessagesProj_App/build/outputs/apk/arm64_v8a/debug/*.apk
