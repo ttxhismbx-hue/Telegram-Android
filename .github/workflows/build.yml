@@ -9,6 +9,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Force sync submodules
+        run: git submodule update --init --recursive
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -16,9 +21,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Create dummy google-services.json
+      - name: Install Android NDK 21
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;21.4.7075529"
+
+      - name: Create dummy files for build
         run: |
           echo '{"project_info":{"project_number":"1234567890","project_id":"xisgramm"},"client":[{"client_info":{"mobilesdk_app_id":"1:1234567890:android:1234567890abcdef","android_client_info":{"package_name":"org.telegram.messenger.beta"}},"api_key":[{"current_key":"AIzaSyDummyKeyForBuild1234567890"}]}]}' > TMessagesProj/google-services.json
+          mkdir -p TMessagesProj/config
+          keytool -genkey -v -keystore TMessagesProj/config/release.keystore -alias alias_name -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=XisGramm, OU=Dev, O=XisGramm, L=City, S=State, C=RU"
 
       - name: Build Debug APK
         run: ./gradlew assembleAfatDebug
